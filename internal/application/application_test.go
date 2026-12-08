@@ -114,7 +114,13 @@ func TestApplication_RunWaitsForInFlightRequest(t *testing.T) {
 		resp.Body.Close()
 		respCode <- resp.StatusCode
 	}()
-	<-svc.entered
+	select {
+	case <-svc.entered:
+	case code := <-respCode:
+		t.Fatalf("request finished (code=%d) without reaching the handler", code)
+	case <-time.After(5 * time.Second):
+		t.Fatal("request did not reach the handler")
+	}
 
 	go app.Stop()
 

@@ -129,7 +129,7 @@ jobs:
     # Для PR получаем покрытие master и сравниваем
     - name: Download master coverage
       if: github.event_name == 'pull_request'
-      uses: dawidd6/action-download-artifact@v3
+      uses: dawidd6/action-download-artifact@v28
       with:
         workflow: coverage.yml
         branch: master

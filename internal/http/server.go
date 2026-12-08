@@ -22,15 +22,15 @@ type Server struct {
 	svc        Service
 }
 
+// NewServer creates the server with a fully configured http.Server, so that
+// Run and Shutdown may be called from different goroutines without a data race.
 func NewServer(logger *zap.SugaredLogger, httpPort int, svc Service) *Server {
-	return &Server{
+	s := &Server{
 		log:      logger,
 		httpPort: httpPort,
 		svc:      svc,
 	}
-}
 
-func (s *Server) Run() error {
 	router := chi.NewMux()
 
 	router.Handle(
@@ -45,6 +45,10 @@ func (s *Server) Run() error {
 		Handler: router,
 	}
 
+	return s
+}
+
+func (s *Server) Run() error {
 	err := s.httpServer.ListenAndServe()
 	if err != nil && err != http.ErrServerClosed {
 		return fmt.Errorf("start http server: %w", err)

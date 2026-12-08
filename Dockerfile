@@ -1,4 +1,4 @@
-FROM golang:1.15 AS build-env
+FROM golang:1.26 AS build-env
 WORKDIR /app
 ADD . /app
 RUN cd /app && CGO_ENABLED=0 go build -o app ./cmd

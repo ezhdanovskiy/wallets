@@ -18,7 +18,7 @@ Wallets is a microservice for managing electronic wallets written in Go. The ser
 ## Quick Start
 
 ### Requirements
-- Go 1.20+
+- Go 1.26+
 - PostgreSQL 12+
 - Docker and Docker Compose (optional)
 

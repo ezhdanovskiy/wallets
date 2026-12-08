@@ -24,7 +24,7 @@ func main() {
 }
 
 func shutdownMonitor(app *application.Application) {
-	stopping := make(chan os.Signal)
+	stopping := make(chan os.Signal, 1)
 	signal.Notify(stopping, os.Interrupt, syscall.SIGTERM)
 	<-stopping
 

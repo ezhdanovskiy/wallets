@@ -19,7 +19,7 @@ const logsEnabled = false
 const (
 	testWalletName01            = "WalletName01"
 	testWalletName02            = "WalletName02"
-	testAmount       dto.Amount = 123.45
+	testAmount       dto.Amount = 12345
 )
 
 func TestService_CreateWallet(t *testing.T) {

@@ -136,7 +136,7 @@ The application follows a three-layer architecture with clear boundaries between
 ### Key Architectural Decisions:
 
 - **Transaction Isolation Level**: Uses `sql.LevelSerializable` for all wallet operations, ensuring data consistency in concurrent operations
-- **Money Storage**: Amounts are stored as `numeric(18,2)` in the database and `float64` in Go code
+- **Money Storage**: Amounts are stored as `bigint` minor units in the database and as integer minor units in Go code
 - **Operation Logging**: All monetary operations are recorded in the `operations` table for audit purposes
 - **Validation**: Minimum operation amount is 0.01, validated at the HTTP layer
 

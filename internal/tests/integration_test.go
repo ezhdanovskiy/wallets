@@ -1,3 +1,4 @@
+//go:build integration
 // +build integration
 
 package tests
@@ -50,7 +51,7 @@ func TestDeposit(t *testing.T) {
 
 	const (
 		testWalletName            = "TestDepositWalletName01"
-		testAmount     dto.Amount = 123.45
+		testAmount     dto.Amount = 12345
 	)
 	ts.cleanWallets(testWalletName)
 
@@ -87,7 +88,7 @@ func TestTransfer(t *testing.T) {
 	const (
 		testWalletName01            = "TestTransferWalletName01"
 		testWalletName02            = "TestTransferWalletName02"
-		testAmount       dto.Amount = 123.45
+		testAmount       dto.Amount = 12345
 	)
 	ts.cleanWallets(testWalletName01, testWalletName02)
 
@@ -161,8 +162,8 @@ func TestGetOperations(t *testing.T) {
 	const (
 		testWalletName01            = "TestGetOperationsWalletName01"
 		testWalletName02            = "TestGetOperationsWalletName02"
-		testAmount01     dto.Amount = 12345.67
-		testAmount02     dto.Amount = 100
+		testAmount01     dto.Amount = 1234567
+		testAmount02     dto.Amount = 10000
 	)
 	ts.cleanWallets(testWalletName01, testWalletName02)
 

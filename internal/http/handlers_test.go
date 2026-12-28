@@ -12,8 +12,8 @@ import (
 	"github.com/ezhdanovskiy/wallets/internal/dto"
 	"github.com/ezhdanovskiy/wallets/internal/http/mocks"
 	"github.com/ezhdanovskiy/wallets/internal/httperr"
-	"go.uber.org/mock/gomock"
 	"github.com/stretchr/testify/assert"
+	"go.uber.org/mock/gomock"
 	"go.uber.org/zap"
 )
 
@@ -296,7 +296,7 @@ func TestServer_getOperations(t *testing.T) {
 			expectedBody: `{"data":[{
 				"wallet":"wallet1",
 				"type":"deposit",
-				"amount":10000,
+				"amount":100,
 				"other_wallet":"",
 				"timestamp":"2009-02-13T23:31:30Z"
 			}]}`,

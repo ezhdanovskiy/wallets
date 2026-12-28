@@ -82,6 +82,18 @@ func TestService_IncreaseWalletBalance(t *testing.T) {
 		assert.Equal(t, ErrNotPositiveAmount, err)
 	})
 
+	t.Run("sub-cent amount", func(t *testing.T) {
+		ts := newTestService(t)
+		defer ts.Finish()
+
+		deposit := dto.Deposit{
+			Wallet: testWalletName01,
+			Amount: 0.001,
+		}
+		err := ts.svc.IncreaseWalletBalance(deposit)
+		assert.Equal(t, ErrNotPositiveAmount, err)
+	})
+
 	t.Run("database connection error", func(t *testing.T) {
 		ts := newTestService(t)
 		defer ts.Finish()
@@ -181,6 +193,19 @@ func TestService_Transfer(t *testing.T) {
 			WalletFrom: testWalletName01,
 			WalletTo:   testWalletName02,
 			Amount:     -1,
+		}
+		err := ts.svc.Transfer(transfer)
+		assert.Equal(t, ErrNotPositiveAmount, err)
+	})
+
+	t.Run("sub-cent amount", func(t *testing.T) {
+		ts := newTestService(t)
+		defer ts.Finish()
+
+		transfer := dto.Transfer{
+			WalletFrom: testWalletName01,
+			WalletTo:   testWalletName02,
+			Amount:     0.001,
 		}
 		err := ts.svc.Transfer(transfer)
 		assert.Equal(t, ErrNotPositiveAmount, err)

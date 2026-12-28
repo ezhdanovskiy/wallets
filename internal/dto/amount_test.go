@@ -1,6 +1,7 @@
 package dto
 
 import (
+	"encoding/json"
 	"testing"
 )
 
@@ -38,7 +39,32 @@ func TestAmount_GetInt(t *testing.T) {
 		{
 			name:   "amount with more than 2 decimal places",
 			amount: Amount(10.999),
-			want:   1099,
+			want:   1100,
+		},
+		{
+			name:   "1.15 keeps both cents",
+			amount: Amount(1.15),
+			want:   115,
+		},
+		{
+			name:   "0.29 keeps both cents",
+			amount: Amount(0.29),
+			want:   29,
+		},
+		{
+			name:   "2.3 keeps both cents",
+			amount: Amount(2.3),
+			want:   230,
+		},
+		{
+			name:   "4.1 keeps both cents",
+			amount: Amount(4.1),
+			want:   410,
+		},
+		{
+			name:   "19.99 keeps both cents",
+			amount: Amount(19.99),
+			want:   1999,
 		},
 	}
 
@@ -116,6 +142,18 @@ func TestAmount_RoundTrip(t *testing.T) {
 			name:     "zero value",
 			original: 0,
 		},
+		{
+			name:     "1.15 minor units",
+			original: 115,
+		},
+		{
+			name:     "2.30 minor units",
+			original: 230,
+		},
+		{
+			name:     "19.99 minor units",
+			original: 1999,
+		},
 	}
 
 	for _, tt := range tests {
@@ -127,5 +165,95 @@ func TestAmount_RoundTrip(t *testing.T) {
 				t.Errorf("Round trip conversion failed: SetAmount(%v) -> GetInt() = %v", tt.original, got)
 			}
 		})
+	}
+}
+
+func TestAmount_UnmarshalJSON(t *testing.T) {
+	tests := []struct {
+		name    string
+		data    string
+		want    uint64
+		wantErr bool
+	}{
+		{
+			name: "1.15",
+			data: "1.15",
+			want: 115,
+		},
+		{
+			name: "0.29",
+			data: "0.29",
+			want: 29,
+		},
+		{
+			name: "2.3",
+			data: "2.3",
+			want: 230,
+		},
+		{
+			name: "4.1",
+			data: "4.1",
+			want: 410,
+		},
+		{
+			name: "19.99",
+			data: "19.99",
+			want: 1999,
+		},
+		{
+			name: "integer amount",
+			data: "100",
+			want: 10000,
+		},
+		{
+			name:    "sub-cent 0.001",
+			data:    "0.001",
+			wantErr: true,
+		},
+		{
+			name:    "sub-cent 0.009",
+			data:    "0.009",
+			wantErr: true,
+		},
+		{
+			name:    "more than 2 decimal places",
+			data:    "10.999",
+			wantErr: true,
+		},
+		{
+			name:    "overflow",
+			data:    "1e20",
+			wantErr: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var a Amount
+			err := json.Unmarshal([]byte(tt.data), &a)
+			if tt.wantErr {
+				if err == nil {
+					t.Fatalf("Amount.UnmarshalJSON(%s) expected error", tt.data)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Amount.UnmarshalJSON(%s) unexpected error: %v", tt.data, err)
+			}
+			if got := a.GetInt(); got != tt.want {
+				t.Errorf("Amount.UnmarshalJSON(%s).GetInt() = %v, want %v", tt.data, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestDeposit_UnmarshalJSONAmount(t *testing.T) {
+	var deposit Deposit
+	err := json.Unmarshal([]byte(`{"wallet":"w1","amount":1.15}`), &deposit)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got := deposit.Amount.GetInt(); got != 115 {
+		t.Errorf("Deposit amount 1.15 converted to %v minor units, want 115", got)
 	}
 }

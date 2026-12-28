@@ -15,6 +15,7 @@ var (
 	ErrNegativeEndDate          = httperr.New(http.StatusBadRequest, "end_date can't be negative")
 	ErrNegativeOffset           = httperr.New(http.StatusBadRequest, "offset can't be negative")
 	ErrNegativeStartDate        = httperr.New(http.StatusBadRequest, "start_date can't be negative")
+	ErrAmountOutOfRange         = httperr.New(http.StatusBadRequest, "amount is out of range")
 	ErrNotPositiveAmount        = httperr.New(http.StatusBadRequest, "amount must be positive")
 	ErrNotPositiveLimit         = httperr.New(http.StatusBadRequest, "limit must be positive")
 	ErrUnsupportedOperationType = httperr.New(http.StatusBadRequest, "unsupported operation type")

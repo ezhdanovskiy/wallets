@@ -3,6 +3,7 @@ package service
 
 import (
 	"fmt"
+	"math"
 	"net/http"
 
 	"github.com/jmoiron/sqlx"
@@ -45,8 +46,8 @@ func (s *Service) IncreaseWalletBalance(deposit dto.Deposit) error {
 	if deposit.Wallet == "" {
 		return ErrEmptyWalletName
 	}
-	if deposit.Amount <= 0 {
-		return ErrNotPositiveAmount
+	if err := validateAmount(deposit.Amount); err != nil {
+		return err
 	}
 
 	wallet, err := s.repo.GetWallet(deposit.Wallet)
@@ -75,8 +76,8 @@ func (s *Service) Transfer(transfer dto.Transfer) error {
 	if transfer.WalletFrom == transfer.WalletTo {
 		return ErrSameWallets
 	}
-	if transfer.Amount <= 0 {
-		return ErrNotPositiveAmount
+	if err := validateAmount(transfer.Amount); err != nil {
+		return err
 	}
 
 	return s.repo.RunWithTransaction(func(tx *sqlx.Tx) error {
@@ -111,6 +112,21 @@ func (s *Service) Transfer(transfer dto.Transfer) error {
 
 		return nil
 	})
+}
+
+func validateAmount(amount dto.Amount) error {
+	if amount <= 0 {
+		return ErrNotPositiveAmount
+	}
+
+	cents := amount.GetInt()
+	if cents == 0 {
+		return ErrNotPositiveAmount
+	}
+	if cents > math.MaxInt64 {
+		return ErrAmountOutOfRange
+	}
+	return nil
 }
 
 // GetOperations provides operations for the specified wallet according to filtering parameters.

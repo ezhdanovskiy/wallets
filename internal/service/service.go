@@ -3,7 +3,6 @@ package service
 
 import (
 	"fmt"
-	"math"
 	"net/http"
 
 	"github.com/jmoiron/sqlx"
@@ -117,14 +116,6 @@ func (s *Service) Transfer(transfer dto.Transfer) error {
 func validateAmount(amount dto.Amount) error {
 	if amount <= 0 {
 		return ErrNotPositiveAmount
-	}
-
-	cents := amount.GetInt()
-	if cents == 0 {
-		return ErrNotPositiveAmount
-	}
-	if cents > math.MaxInt64 {
-		return ErrAmountOutOfRange
 	}
 	return nil
 }

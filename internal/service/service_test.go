@@ -19,7 +19,7 @@ const logsEnabled = false
 const (
 	testWalletName01            = "WalletName01"
 	testWalletName02            = "WalletName02"
-	testAmount       dto.Amount = 123.45
+	testAmount       dto.Amount = 12345
 )
 
 func TestService_CreateWallet(t *testing.T) {
@@ -77,18 +77,6 @@ func TestService_IncreaseWalletBalance(t *testing.T) {
 		deposit := dto.Deposit{
 			Wallet: testWalletName01,
 			Amount: -1,
-		}
-		err := ts.svc.IncreaseWalletBalance(deposit)
-		assert.Equal(t, ErrNotPositiveAmount, err)
-	})
-
-	t.Run("sub-cent amount", func(t *testing.T) {
-		ts := newTestService(t)
-		defer ts.Finish()
-
-		deposit := dto.Deposit{
-			Wallet: testWalletName01,
-			Amount: 0.001,
 		}
 		err := ts.svc.IncreaseWalletBalance(deposit)
 		assert.Equal(t, ErrNotPositiveAmount, err)
@@ -193,19 +181,6 @@ func TestService_Transfer(t *testing.T) {
 			WalletFrom: testWalletName01,
 			WalletTo:   testWalletName02,
 			Amount:     -1,
-		}
-		err := ts.svc.Transfer(transfer)
-		assert.Equal(t, ErrNotPositiveAmount, err)
-	})
-
-	t.Run("sub-cent amount", func(t *testing.T) {
-		ts := newTestService(t)
-		defer ts.Finish()
-
-		transfer := dto.Transfer{
-			WalletFrom: testWalletName01,
-			WalletTo:   testWalletName02,
-			Amount:     0.001,
 		}
 		err := ts.svc.Transfer(transfer)
 		assert.Equal(t, ErrNotPositiveAmount, err)

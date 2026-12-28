@@ -2,54 +2,52 @@
 package dto
 
 import (
-	"encoding/json"
+	"bytes"
 	"fmt"
 	"math"
 	"math/big"
+	"strconv"
 )
 
-// Amount represents amount of money and allows to convert it to and from int format.
-type Amount float64
+// Amount represents a monetary amount in minor units (cents).
+type Amount int64
 
 func (a Amount) GetInt() uint64 {
 	if a < 0 {
 		return 0
 	}
-
-	// Round to the nearest minor unit. Casting a*100 directly truncates values
-	// that cannot be represented exactly in float64 (for example 1.15*100).
-	cents := math.Round(float64(a) * 100)
-	if math.IsNaN(cents) || cents < 1 {
-		return 0
-	}
-	// Values that do not fit into signed 64-bit minor units cannot be stored
-	// in the database. Return a sentinel above math.MaxInt64 so callers can reject them.
-	if math.IsInf(cents, 1) || cents >= float64(uint64(1)<<63) {
-		return uint64(1) << 63
-	}
-	return uint64(cents)
+	return uint64(a)
 }
 
 func (a *Amount) SetAmount(amount uint64) {
-	*a = Amount(amount) / 100
+	*a = Amount(amount)
+}
+
+// String formats the amount as a decimal major-unit value.
+func (a Amount) String() string {
+	return formatAmount(int64(a))
+}
+
+// MarshalJSON encodes the amount as a plain JSON decimal number.
+func (a Amount) MarshalJSON() ([]byte, error) {
+	return []byte(a.String()), nil
 }
 
 // UnmarshalJSON parses a JSON number as an exact decimal amount with at most
-// two fractional digits and converts it to minor units without float truncation.
+// two fractional digits and stores it in minor units.
 func (a *Amount) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
+	data = bytes.TrimSpace(data)
+	if bytes.Equal(data, []byte("null")) {
 		*a = 0
 		return nil
 	}
-
-	var num json.Number
-	if err := json.Unmarshal(data, &num); err != nil {
+	if len(data) == 0 || data[0] == '"' {
 		return fmt.Errorf("amount must be a number")
 	}
 
 	rat := new(big.Rat)
-	if _, ok := rat.SetString(num.String()); !ok {
-		return fmt.Errorf("invalid amount %q", num)
+	if _, ok := rat.SetString(string(data)); !ok {
+		return fmt.Errorf("invalid amount %q", data)
 	}
 
 	rat.Mul(rat, big.NewRat(100, 1))
@@ -62,6 +60,31 @@ func (a *Amount) UnmarshalJSON(data []byte) error {
 		return fmt.Errorf("amount is out of range")
 	}
 
-	*a = Amount(cents.Int64()) / 100
+	*a = Amount(cents.Int64())
 	return nil
+}
+
+func formatAmount(cents int64) string {
+	sign := ""
+	var u uint64
+	if cents < 0 {
+		sign = "-"
+		if cents == math.MinInt64 {
+			u = uint64(math.MaxInt64) + 1
+		} else {
+			u = uint64(-cents)
+		}
+	} else {
+		u = uint64(cents)
+	}
+
+	major := u / 100
+	minor := u % 100
+	if minor == 0 {
+		return sign + strconv.FormatUint(major, 10)
+	}
+	if minor%10 == 0 {
+		return sign + strconv.FormatUint(major, 10) + "." + strconv.FormatUint(minor/10, 10)
+	}
+	return sign + strconv.FormatUint(major, 10) + "." + fmt.Sprintf("%02d", minor)
 }
